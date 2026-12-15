@@ -1,10 +1,8 @@
-
 import discord
 from discord import app_commands
 from discord.ext import commands
-import os
 
-# Вставь НОВЫЙ токен бота
+# Токен бота
 TOKEN = "MTU4MjQ0NTY5ODYwMTcyMjAwNw.GUeoOY.AN12CNPVEehJxrn7oCe5jKGNKrD1gjVypSybKg"
 
 # Настройки бота
@@ -96,15 +94,44 @@ PRIVATE_CATEGORIES = {
 }
 
 
-@bot.event
-async def on_ready():
-    print(f"Бот запущен: {bot.user}")
+def norm(name: str) -> str:
+    """Приводит имя к виду, в котором его можно сравнивать.
+    Discord убирает невидимый символ \\ufe0f из эмодзи
+    и приводит имена текстовых каналов к нижнему регистру."""
+    return name.replace("\ufe0f", "").replace(" ", "-").lower()
 
+
+def find_channel(category: discord.CategoryChannel, name: str):
+    """Ищет канал с таким именем внутри конкретной категории."""
+    target = norm(name)
+    return discord.utils.find(
+        lambda c: norm(c.name) == target,
+        category.channels
+    )
+
+
+def find_category(guild: discord.Guild, name: str):
+    """Ищет категорию по имени (без учёта регистра)."""
+    target = norm(name)
+    return discord.utils.find(
+        lambda c: norm(c.name) == target,
+        guild.categories
+    )
+
+
+@bot.event
+async def setup_hook():
+    # Синхронизация слэш-команд один раз при запуске
     try:
         synced = await bot.tree.sync()
         print(f"Синхронизировано команд: {len(synced)}")
     except Exception as error:
         print(f"Ошибка синхронизации: {error}")
+
+
+@bot.event
+async def on_ready():
+    print(f"Бот запущен: {bot.user}")
 
 
 @bot.tree.command(
@@ -146,10 +173,7 @@ async def setup(interaction: discord.Interaction):
 
         for category_name, channels in CATEGORIES.items():
 
-            category = discord.utils.get(
-                guild.categories,
-                name=category_name
-            )
+            category = find_category(guild, category_name)
 
             if category is None:
                 category = await guild.create_category(
@@ -158,12 +182,7 @@ async def setup(interaction: discord.Interaction):
 
             for channel_name in channels:
 
-                existing = discord.utils.get(
-                    guild.channels,
-                    name=channel_name
-                )
-
-                if existing is not None:
+                if find_channel(category, channel_name) is not None:
                     continue
 
                 if category_name == "06・ГОЛОСОВЫЕ":
@@ -225,10 +244,7 @@ async def setup(interaction: discord.Interaction):
                         )
                     )
 
-            category = discord.utils.get(
-                guild.categories,
-                name=category_name
-            )
+            category = find_category(guild, category_name)
 
             if category is None:
                 category = await guild.create_category(
@@ -242,12 +258,7 @@ async def setup(interaction: discord.Interaction):
 
             for channel_name in channels:
 
-                existing = discord.utils.get(
-                    guild.channels,
-                    name=channel_name
-                )
-
-                if existing is not None:
+                if find_channel(category, channel_name) is not None:
                     continue
 
                 if "Совещание" in channel_name:
@@ -263,9 +274,9 @@ async def setup(interaction: discord.Interaction):
 
         # 4. ПРИВЕТСТВИЕ
 
-        welcome = discord.utils.get(
-            guild.text_channels,
-            name="👋・приветствие"
+        welcome = discord.utils.find(
+            lambda c: norm(c.name) == norm("👋・приветствие"),
+            guild.text_channels
         )
 
         if welcome:
@@ -318,7 +329,7 @@ async def setup(interaction: discord.Interaction):
 
 
 # ЗАПУСК
-if not TOKEN or TOKEN == "MTU4MjQ0NTY5ODYwMTcyMjAwNw.GUeoOY.AN12CNPVEehJxrn7oCe5jKGNKrD1gjVypSybKg":
+if not TOKEN:
     raise RuntimeError("Не указан токен Discord-бота!")
 
 bot.run(TOKEN)
