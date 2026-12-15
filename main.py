@@ -5,7 +5,7 @@ from discord.ext import commands
 import os
 
 # Вставь НОВЫЙ токен бота
-TOKEN = "3a6c1294a599f38b4264d5f0be3643a2d38bc2da4137f7eea848951acb3022fc"
+TOKEN = "MTU4MjQ0NTY5ODYwMTcyMjAwNw.GUeoOY.AN12CNPVEehJxrn7oCe5jKGNKrD1gjVypSybKg"
 
 # Настройки бота
 intents = discord.Intents.default()
