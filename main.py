@@ -1,244 +1,229 @@
-import os
+
 import discord
-from discord import app_commands
 from discord.ext import commands
-from dotenv import load_dotenv
 
-load_dotenv()
-TOKEN = 3a6c1294a599f38b4264d5f0be3643a2d38bc2da4137f7eea848951acb3022fc
-
-if not TOKEN:
-    raise RuntimeError("Не найден DISCORD_BOT_TOKEN в файле .env")
+# ВСТАВЬ СЮДА ТОКЕН БОТА
+TOKEN = "3a6c1294a599f38b4264d5f0be3643a2d38bc2da4137f7eea848951acb3022fc"
 
 intents = discord.Intents.default()
+intents.members = True
+
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-ROLE_DATA = [
-    ("👑 Основатель", 0xD8B4FE),
-    ("💎 Заместитель", 0xA970E8),
-    ("🛡 Верховный состав", 0x8546C8),
-    ("⚜️ Управляющий", 0x7542AA),
-    ("📋 Старший состав", 0x643B91),
-    ("🎖 Младший состав", 0x563477),
-    ("💜 Ветеран", 0xAA83CE),
-    ("✦ Боец семьи", 0xC4B5FD),
-    ("🆕 Новичок", 0xA1A1AA),
-    ("🔔 Уведомления", 0x8B8B96),
+ROLES = [
+    ("Основатель", 0x8B5CF6),
+    ("Заместитель", 0x7C3AED),
+    ("Верховный состав", 0x6D28D9),
+    ("Управляющий", 0x5B21B6),
+    ("Старший состав", 0x9333EA),
+    ("Младший состав", 0xA855F7),
+    ("Ветеран", 0xC084FC),
+    ("Боец семьи", 0xD8B4FE),
+    ("Новичок", 0xE9D5FF),
+    ("Уведомления", 0x808080),
 ]
 
-# channel type: text or voice
-CATEGORY_DATA = [
-    ("01・ИНФОРМАЦИЯ", [
-        ("📢・объявления", "text"),
-        ("📜・устав-семьи", "text"),
-        ("👥・состав-семьи", "text"),
-        ("🏆・достижения", "text"),
-        ("📅・календарь", "text"),
-    ], "public"),
-    ("02・НАВИГАЦИЯ", [
-        ("👋・приветствие", "text"),
-        ("📋・как-вступить", "text"),
-        ("🎫・подача-заявки", "text"),
-        ("❓・вопросы", "text"),
-    ], "public"),
-    ("03・ОБЩЕНИЕ", [
-        ("💬・общий-чат", "text"),
-        ("🗣・флудилка", "text"),
-        ("📸・медиа", "text"),
-        ("🎮・игровой-чат", "text"),
-        ("🤖・команды-ботов", "text"),
-    ], "public"),
-    ("04・ДЕЯТЕЛЬНОСТЬ", [
-        ("📝・сдача-отчётов", "text"),
-        ("📊・статистика", "text"),
-        ("🎯・задания", "text"),
-        ("🏅・награды", "text"),
-        ("⚠️・нарушения", "text"),
-    ], "public"),
-    ("05・МЕРОПРИЯТИЯ", [
-        ("🎉・анонсы", "text"),
-        ("🏁・результаты", "text"),
-        ("📷・фото", "text"),
-    ], "public"),
-    ("06・ГОЛОСОВЫЕ", [
-        ("🔊・Общий", "voice"),
-        ("🎮・Игровой 1", "voice"),
-        ("🎮・Игровой 2", "voice"),
-        ("🎯・Мероприятия", "voice"),
-        ("💤・AFK", "voice"),
-    ], "public"),
-    ("07・РУКОВОДСТВО", [
-        ("👑・совет-семьи", "text"),
-        ("📂・рассмотрение-заявок", "text"),
-        ("📑・отчёты-руководства", "text"),
-        ("⚖️・разбор-ситуаций", "text"),
-        ("📌・планы-и-решения", "text"),
-        ("🔊・Совещание", "voice"),
-    ], "leadership"),
-    ("08・АДМИНИСТРАЦИЯ", [
-        ("🛡・административный-чат", "text"),
-        ("📋・журнал-действий", "text"),
-        ("🤖・логи-ботов", "text"),
-    ], "admin"),
-]
+CATEGORIES = {
+    "01・ИНФОРМАЦИЯ": [
+        "📢・объявления",
+        "📜・устав-семьи",
+        "👥・состав-семьи",
+        "🏆・достижения",
+        "📅・календарь",
+    ],
+    "02・НАВИГАЦИЯ": [
+        "👋・приветствие",
+        "📋・как-вступить",
+        "🎫・подача-заявки",
+        "❓・вопросы",
+    ],
+    "03・ОБЩЕНИЕ": [
+        "💬・общий-чат",
+        "🗣・флудилка",
+        "📸・медиа",
+        "🎮・игровой-чат",
+        "🤖・команды-ботов",
+    ],
+    "04・ДЕЯТЕЛЬНОСТЬ": [
+        "📝・сдача-отчётов",
+        "📊・статистика",
+        "🎯・задания",
+        "🏅・награды",
+        "⚠️・нарушения",
+    ],
+    "05・МЕРОПРИЯТИЯ": [
+        "🎉・анонсы",
+        "🏁・результаты",
+        "📷・фото",
+    ],
+    "06・ГОЛОСОВЫЕ": [
+        "🔊・Общий",
+        "🎮・Игровой 1",
+        "🎮・Игровой 2",
+        "🎯・Мероприятия",
+        "💤・AFK",
+    ],
+}
 
-def find_role(guild, name):
-    return discord.utils.get(guild.roles, name=name)
+PRIVATE_CATEGORIES = {
+    "07・РУКОВОДСТВО": [
+        "👑・совет-семьи",
+        "📂・рассмотрение-заявок",
+        "📑・отчёты-руководства",
+        "⚖️・разбор-ситуаций",
+        "📌・планы-и-решения",
+    ],
+    "08・АДМИНИСТРАЦИЯ": [
+        "🛡・административный-чат",
+        "📋・журнал-действий",
+        "🤖・логи-ботов",
+    ],
+}
 
-def find_category(guild, name):
-    return discord.utils.get(guild.categories, name=name)
-
-def find_channel(category, name):
-    return discord.utils.get(category.channels, name=name)
 
 @bot.event
 async def on_ready():
+    print(f"Бот запущен: {bot.user}")
     try:
-        synced = await bot.tree.sync()
-        print(f"Вошёл как {bot.user}. Команд синхронизировано: {len(synced)}")
-    except Exception as exc:
-        print(f"Ошибка синхронизации команд: {exc}")
+        await bot.tree.sync()
+        print("Slash-команды синхронизированы")
+    except Exception as error:
+        print(error)
 
-@bot.tree.command(name="setup", description="Создать структуру Discord-сервера семьи Браговы")
-@app_commands.checks.has_permissions(administrator=True)
+
+@bot.tree.command(
+    name="setup",
+    description="Создать оформление сервера Браговы"
+)
+@app_commands_allowed = False
 async def setup(interaction: discord.Interaction):
-    guild = interaction.guild
-    if guild is None:
-        await interaction.response.send_message("Команда доступна только на сервере.", ephemeral=True)
-        return
-
-    me = guild.me
-    if me is None or not me.guild_permissions.manage_channels or not me.guild_permissions.manage_roles:
+    if not interaction.user.guild_permissions.administrator:
         await interaction.response.send_message(
-            "Боту нужны разрешения «Управление каналами» и «Управление ролями». "
-            "Проверь также, чтобы роль бота находилась выше создаваемых ролей.",
+            "У тебя нет прав администратора.",
             ephemeral=True
         )
         return
 
-    await interaction.response.defer(ephemeral=True, thinking=True)
+    await interaction.response.defer(ephemeral=True)
 
-    created_roles = 0
-    created_categories = 0
-    created_channels = 0
+    guild = interaction.guild
 
-    # Roles are created without Administrator or other elevated permissions.
-    role_map = {}
-    for name, color in ROLE_DATA:
-        role = find_role(guild, name)
+    # Создание ролей
+    for name, color in ROLES:
+        role = discord.utils.get(guild.roles, name=name)
         if role is None:
-            role = await guild.create_role(
+            await guild.create_role(
                 name=name,
-                colour=discord.Colour(color),
-                permissions=discord.Permissions.none(),
-                mentionable=False,
-                reason="BRAGOVY SETUP"
+                color=discord.Color(color),
+                reason="Настройка семьи Браговы"
             )
-            created_roles += 1
-        role_map[name] = role
 
-    everyone = guild.default_role
-    leadership_names = [
-        "👑 Основатель", "💎 Заместитель", "🛡 Верховный состав",
-        "⚜️ Управляющий", "📋 Старший состав"
-    ]
-    admin_names = ["👑 Основатель", "💎 Заместитель"]
+    # Создание обычных категорий
+    for category_name, channels in CATEGORIES.items():
+        category = discord.utils.get(
+            guild.categories,
+            name=category_name
+        )
 
-    leadership_roles = [role_map[n] for n in leadership_names]
-    admin_roles = [role_map[n] for n in admin_names]
+        if category is None:
+            category = await guild.create_category(category_name)
 
-    for cat_name, channels, access in CATEGORY_DATA:
-        category = find_category(guild, cat_name)
+        for channel_name in channels:
+            existing = discord.utils.get(
+                guild.channels,
+                name=channel_name
+            )
 
-        overwrites = {}
-        if access in ("leadership", "admin"):
-            overwrites[everyone] = discord.PermissionOverwrite(view_channel=False)
-            allowed_roles = leadership_roles if access == "leadership" else admin_roles
-            for role in allowed_roles:
-                overwrites[role] = discord.PermissionOverwrite(
-                    view_channel=True,
-                    send_messages=True,
-                    read_message_history=True,
-                    connect=True,
-                    speak=True
-                )
-            # Keep the bot able to manage its own private categories.
-            overwrites[me] = discord.PermissionOverwrite(
+            if existing is None:
+                if category_name == "06・ГОЛОСОВЫЕ":
+                    await guild.create_voice_channel(
+                        channel_name,
+                        category=category
+                    )
+                else:
+                    await guild.create_text_channel(
+                        channel_name,
+                        category=category
+                    )
+
+    # Закрытые категории
+    for category_name, channels in PRIVATE_CATEGORIES.items():
+        overwrites = {
+            guild.default_role: discord.PermissionOverwrite(
+                view_channel=False
+            ),
+            guild.me: discord.PermissionOverwrite(
                 view_channel=True,
-                send_messages=True,
-                read_message_history=True,
-                connect=True,
-                speak=True
+                manage_channels=True,
+                send_messages=True
             )
+        }
+
+        for role_name in [
+            "Основатель",
+            "Заместитель",
+            "Верховный состав",
+            "Управляющий"
+        ]:
+            role = discord.utils.get(guild.roles, name=role_name)
+            if role:
+                overwrites[role] = discord.PermissionOverwrite(
+                    view_channel=True
+                )
+
+        category = discord.utils.get(
+            guild.categories,
+            name=category_name
+        )
 
         if category is None:
             category = await guild.create_category(
-                cat_name,
-                overwrites=overwrites,
-                reason="BRAGOVY SETUP"
+                category_name,
+                overwrites=overwrites
             )
-            created_categories += 1
-        elif access in ("leadership", "admin"):
-            await category.edit(overwrites=overwrites, reason="BRAGOVY SETUP access configuration")
+        else:
+            await category.edit(overwrites=overwrites)
 
-        for channel_name, kind in channels:
-            existing = find_channel(category, channel_name)
-            if existing is not None:
-                continue
+        for channel_name in channels:
+            existing = discord.utils.get(
+                guild.channels,
+                name=channel_name
+            )
 
-            if kind == "text":
-                await guild.create_text_channel(
-                    channel_name, category=category, reason="BRAGOVY SETUP"
-                )
-            else:
-                await guild.create_voice_channel(
-                    channel_name, category=category, reason="BRAGOVY SETUP"
-                )
-            created_channels += 1
+            if existing is None:
+                if "Совещание" in channel_name:
+                    await guild.create_voice_channel(
+                        channel_name,
+                        category=category
+                    )
+                else:
+                    await guild.create_text_channel(
+                        channel_name,
+                        category=category
+                    )
 
-    # Add a starter post only if the channel is empty.
-    welcome_category = find_category(guild, "02・НАВИГАЦИЯ")
-    if welcome_category:
-        welcome_channel = find_channel(welcome_category, "👋・приветствие")
-        if welcome_channel:
-            async for _ in welcome_channel.history(limit=1):
-                break
-            else:
-                embed = discord.Embed(
-                    title="ДОБРО ПОЖАЛОВАТЬ В БРАГОВЫ!",
-                    description=(
-                        "Рады видеть тебя среди нас!\n\n"
-                        "**Для начала:**\n"
-                        "1. Ознакомься с уставом семьи.\n"
-                        "2. Посмотри список состава.\n"
-                        "3. Познакомься с участниками.\n"
-                        "4. Следи за объявлениями.\n\n"
-                        "**Сила в единстве.**"
-                    ),
-                    colour=discord.Colour(0x8546C8)
-                )
-                embed.set_footer(text="BRAGOVY FAMILY • MAJESTIC RP")
-                await welcome_channel.send(embed=embed)
+    # Приветствие
+    welcome = discord.utils.get(
+        guild.text_channels,
+        name="👋・приветствие"
+    )
+
+    if welcome and len(welcome.messages) == 0:
+        embed = discord.Embed(
+            title="Добро пожаловать в семью Браговы!",
+            description=(
+                "Сила в единстве.\n\n"
+                "Здесь начинается история нашей семьи.\n"
+                "Ознакомься с уставом и подай заявку."
+            ),
+            color=0x8B5CF6
+        )
+        await welcome.send(embed=embed)
 
     await interaction.followup.send(
-        "✅ **Настройка «Браговы» завершена.**\n"
-        f"Создано ролей: **{created_roles}**\n"
-        f"Создано категорий: **{created_categories}**\n"
-        f"Создано каналов: **{created_channels}**\n\n"
-        "Проверь порядок ролей в настройках сервера. "
-        "Бот не назначает роли участникам автоматически и не выдаёт права администратора.",
+        "Оформление семьи Браговы создано!",
         ephemeral=True
     )
 
-@setup.error
-async def setup_error(interaction: discord.Interaction, error):
-    if isinstance(error, app_commands.MissingPermissions):
-        message = "Запустить настройку может только администратор сервера."
-    else:
-        message = f"Не удалось выполнить настройку: {error}"
-    if interaction.response.is_done():
-        await interaction.followup.send(message, ephemeral=True)
-    else:
-        await interaction.response.send_message(message, ephemeral=True)
 
 bot.run(TOKEN)
