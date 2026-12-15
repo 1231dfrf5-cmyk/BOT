@@ -318,7 +318,7 @@ async def setup(interaction: discord.Interaction):
 
 
 # ЗАПУСК
-if not TOKEN or TOKEN == "ВСТАВЬ_НОВЫЙ_ТОКЕН":
+if not TOKEN or TOKEN == "MTU4MjQ0NTY5ODYwMTcyMjAwNw.GUeoOY.AN12CNPVEehJxrn7oCe5jKGNKrD1gjVypSybKg":
     raise RuntimeError("Не указан токен Discord-бота!")
 
 bot.run(TOKEN)
